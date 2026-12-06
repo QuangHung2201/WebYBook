@@ -93,6 +93,15 @@
 .voucher-card__status--exhausted,
 .voucher-card__status--inactive { color: #b45309; }
 
+.voucher-card__eligibility {
+  font-size: var(--text-xs);
+  color: #b45309;
+}
+
+.voucher-card__eligibility--eligible {
+  color: #15803d;
+}
+
 .voucher-card__meta {
   display: grid;
   gap: 3px;

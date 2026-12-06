@@ -1,4 +1,5 @@
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { useMemo } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { ShoppingBag } from 'lucide-react';
@@ -16,7 +17,19 @@ import './CheckoutPage.css';
 
 export default function CheckoutPage() {
   const navigate = useNavigate();
-  const checkout = useCheckout();
+  const location = useLocation();
+  const buyNow = location.state?.buyNow;
+  const buyNowCart = useMemo(() => {
+    if (!buyNow?.book) return null;
+    const qty = Math.max(1, Number(buyNow.qty) || 1);
+    const price = Number(buyNow.book.discountPrice) || Number(buyNow.book.price) || 0;
+    return {
+      items: [{ book: buyNow.book, qty }],
+      subtotal: price * qty,
+      count: qty,
+    };
+  }, [buyNow]);
+  const checkout = useCheckout(buyNowCart, Boolean(buyNowCart));
   const { cart, user } = checkout;
 
   const {

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link, Navigate, useNavigate } from 'react-router-dom';
+import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { useToast } from '@/app/providers/ToastProvider';
 import AuthLayout from '../components/AuthLayout';
 import RegisterForm from '../components/RegisterForm';
@@ -8,11 +8,15 @@ import './Auth.css';
 
 export default function RegisterPage() {
   const { user, register } = useAuth();
+  const location = useLocation();
   const navigate = useNavigate();
   const toast = useToast();
   const [submitting, setSubmitting] = useState(false);
+  const redirectLocation = location.state?.from;
+  const redirectTo = redirectLocation?.pathname || '/';
+  const redirectState = redirectLocation?.state;
 
-  if (user) return <Navigate to="/" replace />;
+  if (user) return <Navigate to={redirectTo} replace state={redirectState} />;
 // xử lý submit
 
   const handleRegister = async (data) => {
@@ -20,7 +24,7 @@ export default function RegisterPage() {
     try {
       await register(data); // được gọi từ AuthProvider với data để submit
       toast.success('Tạo tài khoản thành công. Chào mừng bạn đến với WebYBook!');
-      navigate('/', { replace: true });
+      navigate(redirectTo, { replace: true, state: redirectState });
     } catch (error) {
       toast.error(error.message || 'Đăng ký thất bại.');
     } finally {
@@ -34,7 +38,7 @@ export default function RegisterPage() {
       subtitle="Đăng ký để nhận nhiều ưu đãi và quản lý đơn hàng dễ dàng."
       footer={
         <p>
-          Đã có tài khoản? <Link to="/login">Đăng nhập</Link>
+          Đã có tài khoản? <Link to="/login" state={location.state}>Đăng nhập</Link>
         </p>
       }
     >

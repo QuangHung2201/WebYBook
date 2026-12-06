@@ -189,6 +189,7 @@ public class CustomerCommerceRepository {
                 : value;
         Object max = voucher.get("maximum_discount");
         if (max != null) discount = discount.min((BigDecimal) max);
+        discount = discount.min(subtotal);
         return Map.of("voucher", voucher, "discount", discount);
     }
 

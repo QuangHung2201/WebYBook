@@ -7,9 +7,10 @@ import { PAYMENT_METHODS } from '@/data/constants/paymentMethods';
 import { voucherService } from '@/features/vouchers/services/voucherService';
 import { checkoutService } from '../services/checkoutService';
 
-export function useCheckout() {
+export function useCheckout(checkoutCart = null, preserveCart = false) {
   const { user } = useAuth();
   const cart = useCart();
+  const activeCart = checkoutCart || cart;
   const toast = useToast();
 
   const [shippingMethod, setShippingMethod] = useState(SHIPPING_METHODS.STANDARD);
@@ -18,9 +19,9 @@ export function useCheckout() {
   const [voucherLoading, setVoucherLoading] = useState(false);
   const [placing, setPlacing] = useState(false);
 
-  const shippingFee = getShippingFee(shippingMethod, cart.subtotal);
+  const shippingFee = getShippingFee(shippingMethod, activeCart.subtotal);
   const discount = voucher?.discount || 0;
-  const total = Math.max(0, cart.subtotal + shippingFee - discount);
+  const total = Math.max(0, activeCart.subtotal + shippingFee - discount);
 
   const applyVoucher = async (code) => {
     if (!code?.trim()) {
@@ -29,7 +30,7 @@ export function useCheckout() {
     }
     setVoucherLoading(true);
     try {
-      const result = await voucherService.validateVoucher(code, cart.subtotal);
+      const result = await voucherService.validateVoucher(code, activeCart.subtotal);
       setVoucher(result);
       toast.success(`Đã áp dụng mã ${result.voucher.code}.`);
       return result;
@@ -49,12 +50,12 @@ export function useCheckout() {
       const order = await checkoutService.placeOrder({
         user,
         form,
-        cart,
+        cart: activeCart,
         voucher,
         shippingMethod,
         paymentMethod,
       });
-      await cart.clearCart();
+      if (!preserveCart) await cart.clearCart();
       toast.success('Đặt hàng thành công! Cảm ơn bạn đã mua sắm.');
       return order;
     } catch (error) {
@@ -67,7 +68,7 @@ export function useCheckout() {
 
   return {
     user,
-    cart,
+    cart: activeCart,
     shippingMethod,
     setShippingMethod,
     paymentMethod,

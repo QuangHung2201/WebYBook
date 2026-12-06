@@ -72,12 +72,12 @@ Frontend chạy tại `http://localhost:5173`.
 Frontend dùng API Backend cho xác thực và các nghiệp vụ quản trị đã triển khai.
 Cấu hình trong `FrontEnd/.env`:
 
-```env
+```envcd
 VITE_DATA_SOURCE=api
 VITE_AUTH_DATA_SOURCE=api
 VITE_API_BASE_URL=http://localhost:8080/api/v1
 ```
-
+ 
 Các API nghiệp vụ khách hàng cho catalog, giỏ hàng, đặt hàng, đánh giá, voucher
 và liên hệ đã được kết nối với Backend và database. Thanh toán trực tuyến hiện
 chỉ mô phỏng; đơn COD được lưu với trạng thái `pending`.

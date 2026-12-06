@@ -22,9 +22,8 @@ export default function BookInformation({
     setQty((current) => Math.max(1, Math.min(current + delta, Number(book.stock) || 1)));
   };
 
-  const handleBuyNow = async () => {
-    const success = await onAddToCart(book, qty);
-    if (success) navigate('/checkout');
+  const handleBuyNow = () => {
+    navigate('/checkout', { state: { buyNow: { book, qty } } });
   };
 
   return (

@@ -93,6 +93,7 @@ public class StoreBookRepository {
 
     public StoreBookRepository(NamedParameterJdbcTemplate jdbc) {
         this.jdbc = jdbc;
+        ensureOrderStatusColumn();
         // Bảng bổ sung cho mục lục/đọc thử. Không dùng khóa ngoại để repository
         // vẫn khởi tạo an toàn trong môi trường test H2 (business tables do JPA
         // không tạo). MySQL vẫn có thể bổ sung FK trong schema.sql.
@@ -106,6 +107,19 @@ public class StoreBookRepository {
                   updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
                 )
                 """);
+    }
+
+    private void ensureOrderStatusColumn() {
+        Integer count = jdbc.getJdbcOperations().queryForObject("""
+                SELECT COUNT(*) FROM information_schema.columns
+                WHERE UPPER(table_name)=UPPER('orders')
+                  AND UPPER(column_name)=UPPER('order_status')
+                """, Integer.class);
+        if (count != null && count == 0) {
+            jdbc.getJdbcOperations().execute(
+                    "ALTER TABLE orders ADD COLUMN order_status VARCHAR(20) NOT NULL DEFAULT 'pending'");
+            jdbc.getJdbcOperations().execute("UPDATE orders SET order_status = status");
+        }
     }
 
     public List<StoreBookResponse> findBooks(
