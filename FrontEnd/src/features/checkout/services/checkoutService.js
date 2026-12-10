@@ -51,6 +51,7 @@ export const checkoutService = {
     if (paymentMethod === 'VNPAY') {
       const paymentUrl = await orderService.createVnpayUrl(order.id);
       window.location.assign(paymentUrl);
+      return { ...order, redirectingToVnpay: true };
     }
 
     // Mock backend: adjust stock locally. The API repository is a no-op here

@@ -7,6 +7,7 @@ export function useWishlist() {
   const { user } = useAuth();
   const toast = useToast();
   const userId = user?.id ?? null;
+  const isCustomer = user?.role === 'CUSTOMER';
 
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(Boolean(userId));
@@ -14,7 +15,7 @@ export function useWishlist() {
   const [pendingIds, setPendingIds] = useState([]);
 
   const reload = useCallback(async () => {
-    if (!userId) {
+    if (!userId || !isCustomer) {
       setItems([]);
       setLoading(false);
       setError(null);
@@ -32,7 +33,7 @@ export function useWishlist() {
     } finally {
       setLoading(false);
     }
-  }, [userId]);
+  }, [userId, isCustomer]);
 
   useEffect(() => {
     reload();
@@ -57,6 +58,10 @@ export function useWishlist() {
     async (book) => {
       if (!userId) {
         toast.error('Vui lòng đăng nhập để lưu sách yêu thích.');
+        return false;
+      }
+      if (!isCustomer) {
+        toast.error('Danh sách yêu thích chỉ dành cho tài khoản khách hàng.');
         return false;
       }
       if (!book?.id) return false;

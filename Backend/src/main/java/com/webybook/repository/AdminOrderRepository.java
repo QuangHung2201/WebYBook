@@ -20,12 +20,19 @@ public class AdminOrderRepository {
     public List<Map<String, Object>> list(String status) {
         ensureOrderPaymentColumns();
         return jdbc.queryForList("""
-                SELECT o.id, o.user_id, u.email, o.recipient_name, o.recipient_phone,
-                       o.subtotal, o.discount_amount, o.shipping_fee, o.total_amount,
+                SELECT o.id, CONCAT('YB', o.id) code, o.user_id userId, u.email,
+                       o.recipient_name customerName, o.recipient_phone phone,
+                       o.shipping_address address,
+                       o.subtotal, o.discount_amount discount, o.shipping_fee shippingFee,
+                       o.total_amount total,
                        o.order_status status, o.order_status orderStatus, o.payment_status paymentStatus,
                        (SELECT p.payment_method FROM payments p WHERE p.order_id=o.id ORDER BY p.id DESC LIMIT 1) paymentMethod,
-                       o.created_at, o.updated_at
-                FROM orders o JOIN users u ON u.id=o.user_id
+                       v.code voucherCode, sm.name shippingMethod,
+                       o.created_at createdAt, o.updated_at updatedAt
+                FROM orders o
+                JOIN users u ON u.id=o.user_id
+                LEFT JOIN vouchers v ON v.id=o.voucher_id
+                LEFT JOIN shipping_methods sm ON sm.id=o.shipping_method_id
                 WHERE (:status = '' OR o.order_status=:status)
                 ORDER BY o.created_at DESC LIMIT 500
                 """, new MapSqlParameterSource("status", status == null ? "" : status));
@@ -34,9 +41,18 @@ public class AdminOrderRepository {
     public Map<String, Object> get(long id) {
         ensureOrderPaymentColumns();
         Map<String, Object> order = jdbc.queryForMap("""
-                SELECT o.*, o.order_status status, o.order_status orderStatus, o.payment_status paymentStatus,
-                       (SELECT p.payment_method FROM payments p WHERE p.order_id=o.id ORDER BY p.id DESC LIMIT 1) paymentMethod
-                FROM orders o WHERE o.id=:id
+                SELECT o.id, CONCAT('YB', o.id) code, o.user_id userId, o.recipient_name customerName,
+                       o.recipient_phone phone, o.shipping_address address,
+                       o.subtotal, o.discount_amount discount, o.shipping_fee shippingFee,
+                       o.total_amount total,
+                       o.order_status status, o.order_status orderStatus, o.payment_status paymentStatus,
+                       (SELECT p.payment_method FROM payments p WHERE p.order_id=o.id ORDER BY p.id DESC LIMIT 1) paymentMethod,
+                       v.code voucherCode, sm.name shippingMethod,
+                       o.created_at createdAt, o.updated_at updatedAt
+                FROM orders o
+                LEFT JOIN vouchers v ON v.id=o.voucher_id
+                LEFT JOIN shipping_methods sm ON sm.id=o.shipping_method_id
+                WHERE o.id=:id
                 """, new MapSqlParameterSource("id", id));
         order.put("payment", jdbc.queryForMap("""
                 SELECT payment_method paymentMethod, payment_status paymentStatus, amount, paid_at paidAt
@@ -47,7 +63,8 @@ public class AdminOrderRepository {
 
     public List<Map<String, Object>> items(long id) {
         return jdbc.queryForList("""
-                SELECT oi.id, oi.book_id, b.title, oi.quantity, oi.unit_price, oi.subtotal
+                SELECT oi.id, oi.book_id bookId, b.title, b.cover_image coverImage,
+                       oi.quantity qty, oi.unit_price price, oi.subtotal
                 FROM order_items oi JOIN books b ON b.id=oi.book_id WHERE oi.order_id=:id
                 """, new MapSqlParameterSource("id", id));
     }

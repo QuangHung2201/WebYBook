@@ -29,7 +29,14 @@ public class AdminOrderService {
 
     @Transactional(readOnly = true)
     public List<Map<String, Object>> list(String status) {
-        return repository.list(status);
+        List<Map<String, Object>> orders = repository.list(status);
+        orders.forEach(order -> {
+            Object id = order.get("id");
+            if (id instanceof Number orderId) {
+                order.put("items", repository.items(orderId.longValue()));
+            }
+        });
+        return orders;
     }
 
     @Transactional(readOnly = true)

@@ -35,8 +35,18 @@ export function AuthProvider({ children }) {
           setToken(null);
         }
       })
-      .catch(() => {
-        // Keep the cached user when the mock/API is temporarily unavailable.
+      .catch((error) => {
+        // Token hết hạn/không hợp lệ: đăng xuất để tránh giữ phiên "ma"
+        // khiến các trang admin liên tục báo lỗi 401.
+        if (error?.status === 401) {
+          localStorageAdapter.remove(STORAGE_KEYS.AUTH_TOKEN);
+          localStorageAdapter.remove(STORAGE_KEYS.AUTH_USER);
+          if (active) {
+            setUser(null);
+            setToken(null);
+          }
+        }
+        // Các lỗi mạng tạm thời khác: giữ nguyên user đã cache.
       })
       .finally(() => {
         if (active) setInitializing(false);

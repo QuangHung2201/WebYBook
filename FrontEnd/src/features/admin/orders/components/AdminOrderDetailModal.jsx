@@ -73,7 +73,15 @@ export default function AdminOrderDetailModal({ open, order, saving, onClose, on
           </div>
           <div>
             <span>Trạng thái thanh toán</span>
-            <strong>{order.paymentStatus === 'PAID' ? 'Đã thanh toán' : 'Chưa thanh toán'}</strong>
+            <strong>
+              {order.paymentStatus === 'PAID'
+                ? (order.paymentMethod === 'VNPAY'
+                    ? 'Đã thanh toán tự động qua VNPay'
+                    : 'Đã thanh toán')
+                : (order.paymentMethod === 'COD'
+                    ? 'Chưa thanh toán (xác nhận sau khi giao hàng)'
+                    : 'Chưa thanh toán')}
+            </strong>
           </div>
           <div>
             <span>Vận chuyển</span>

@@ -48,7 +48,9 @@ export default function CheckoutPage() {
 
   const onSubmit = async (values) => {
     const order = await checkout.placeOrder(values);
-    if (order) navigate(`/orders/${order.id}`);
+    if (order && !order.redirectingToVnpay) {
+      navigate(`/orders/${order.id}`);
+    }
   };
 
   if (cart.loading) {

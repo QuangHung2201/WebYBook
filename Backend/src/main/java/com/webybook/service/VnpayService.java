@@ -62,7 +62,8 @@ public class VnpayService {
         params.put("vnp_CurrCode", "VND");
         params.put("vnp_IpAddr", clientIp(request));
         params.put("vnp_Locale", "vn");
-        params.put("vnp_OrderInfo", "Thanh toan don hang " + orderId);
+        // Keep this value free of spaces/accents so VNPay's checksum is stable.
+        params.put("vnp_OrderInfo", "ThanhToanDonHang" + orderId);
         params.put("vnp_OrderType", "other");
         params.put("vnp_ReturnUrl", returnUrl);
         params.put("vnp_TxnRef", String.valueOf(orderId));
@@ -101,7 +102,7 @@ public class VnpayService {
     }
 
     private String encode(String value) {
-        return URLEncoder.encode(value, StandardCharsets.UTF_8).replace("+", "%20");
+        return URLEncoder.encode(value, StandardCharsets.UTF_8);
     }
 
     private String amount(Object value) {
@@ -110,7 +111,11 @@ public class VnpayService {
 
     private String clientIp(HttpServletRequest request) {
         String forwarded = request.getHeader("X-Forwarded-For");
-        return forwarded == null || forwarded.isBlank() ? request.getRemoteAddr() : forwarded.split(",")[0].trim();
+        String ip = forwarded == null || forwarded.isBlank()
+                ? request.getRemoteAddr()
+                : forwarded.split(",")[0].trim();
+        // Some VNPay sandbox checks reject the IPv6 loopback address.
+        return "0:0:0:0:0:0:0:1".equals(ip) ? "127.0.0.1" : ip;
     }
 
     private String hmacSha512(String secret, String data) {

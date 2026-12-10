@@ -1,5 +1,6 @@
 import axios from 'axios';
 import { environment } from '../config/environment';
+import { normalizeApiError } from './apiErrorHandler';
 import { attachInterceptors } from './interceptors';
 
 export const apiClient = attachInterceptors(
@@ -22,11 +23,7 @@ export async function request(config) {
     const response = await apiClient.request(config);
     return response.data;
   } catch (error) {
-    const message = error.response?.data?.message;
-    if (message) {
-      throw new Error(message);
-    }
-    throw error;
+    throw normalizeApiError(error);
   }
 }
 

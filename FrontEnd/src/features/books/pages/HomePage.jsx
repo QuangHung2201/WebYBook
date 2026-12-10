@@ -5,6 +5,7 @@ import Button from '@/components/common/Button/Button';
 import BookCover from '@/components/shared/BookCover/BookCover';
 import { BookGridSkeleton } from '@/components/common/Loading/Loading';
 import ErrorState from '@/components/common/ErrorState/ErrorState';
+import ErrorBoundary from '@/app/ErrorBoundary';
 import { useBooks } from '../hooks/useBooks';
 import { useCategories } from '@/features/categories/hooks/useCategories';
 import { useCart } from '@/features/cart/hooks/useCart';
@@ -14,7 +15,6 @@ import './Books.css';
 // Tách three.js/@react-three ra khỏi bundle chính để danh sách sách bên dưới
 // vẫn render ngay, không phải chờ thư viện 3D tải xong.
 const Hero3D = lazy(() => import('@/components/shared/Hero3D/Hero3D'));
-
 export default function HomePage() {
   const { addToCart } = useCart();
   const { categories } = useCategories();
@@ -25,9 +25,11 @@ export default function HomePage() {
 
   return (
     <div className="home">
-      <Suspense fallback={<div className="hero3d-skeleton" aria-hidden="true" />}>
-        <Hero3D />
-      </Suspense>
+      <ErrorBoundary fallback={<div className="hero3d-skeleton" aria-hidden="true" />}>
+        <Suspense fallback={<div className="hero3d-skeleton" aria-hidden="true" />}>
+          <Hero3D />
+        </Suspense>
+      </ErrorBoundary>
 
       <section className="hero">
         <div className="container hero__inner">

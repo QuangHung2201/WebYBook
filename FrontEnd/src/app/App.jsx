@@ -1,13 +1,16 @@
 import { BrowserRouter } from 'react-router-dom';
 import AppProvider from './providers/AppProvider';
 import AppRouter from './router/index.jsx';
+import ErrorBoundary from './ErrorBoundary';
 
 export default function App() {
   return (
-    <BrowserRouter>
-      <AppProvider>
-        <AppRouter />
-      </AppProvider>
-    </BrowserRouter>
+    <ErrorBoundary>
+      <BrowserRouter>
+        <AppProvider>
+          <AppRouter />
+        </AppProvider>
+      </BrowserRouter>
+    </ErrorBoundary>
   );
 }

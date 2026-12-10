@@ -349,16 +349,26 @@ public class CustomerCommerceRepository {
 
     @Transactional
     public void markVnpayPaid(long orderId, String transactionCode) {
+        // VNPay is confirmed automatically by its callback. Allow a failed
+        // attempt to be retried and make repeated callbacks idempotent.
         int updated = jdbc.update("""
                 UPDATE payments p JOIN orders o ON o.id=p.order_id
                 SET p.payment_status='paid', p.transaction_code=:transactionCode, p.paid_at=NOW(),
                     o.payment_status='paid'
                 WHERE o.id=:orderId AND p.payment_method='VNPAY'
-                  AND p.payment_status='pending'
+                  AND p.payment_status IN ('pending','failed')
                 """, new MapSqlParameterSource().addValue("orderId", orderId)
                 .addValue("transactionCode", transactionCode));
-        if (updated != 2) {
-            throw new BadRequestException("Giao dịch VNPay không hợp lệ hoặc đã được xử lý");
+        if (updated == 0) {
+            Integer paid = jdbc.queryForObject("""
+                    SELECT COUNT(*) FROM payments p
+                    WHERE p.order_id=:orderId
+                      AND p.payment_method='VNPAY'
+                      AND p.payment_status='paid'
+                    """, new MapSqlParameterSource("orderId", orderId), Integer.class);
+            if (paid == null || paid == 0) {
+                throw new BadRequestException("Giao dịch VNPay không hợp lệ hoặc đã được xử lý");
+            }
         }
     }
 

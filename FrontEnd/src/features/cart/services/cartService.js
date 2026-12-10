@@ -6,20 +6,22 @@ import { localStorageAdapter } from '@/infrastructure/storage/localStorageAdapte
 import { STORAGE_KEYS } from '@/infrastructure/storage/storageKeys';
 
 const hasToken = () => Boolean(localStorageAdapter.get(STORAGE_KEYS.AUTH_TOKEN, null));
+const isCustomer = () => localStorageAdapter.get(STORAGE_KEYS.AUTH_USER, null)?.role === 'CUSTOMER';
 
 /**
  * - Chế độ mock: giữ nguyên repository mock hiện tại.
  * - Chế độ API: khách chưa đăng nhập dùng giỏ localStorage; khách đã đăng
- *   nhập dùng API server. Khi đăng nhập, giỏ khách được gộp vào giỏ server.
+ *   nhập dùng API server. Admin không gọi API giỏ hàng (backend chỉ cho
+ *   CUSTOMER) nên dùng giỏ localStorage để tránh lỗi 403.
  */
 const activeRepository = () => {
   if (!isApiDataSource()) return cartRepository;
-  return hasToken() ? apiCartRepository : guestCartRepository;
+  return hasToken() && isCustomer() ? apiCartRepository : guestCartRepository;
 };
 
 export const cartService = {
   getCart: async () => {
-    if (isApiDataSource() && hasToken()) {
+    if (isApiDataSource() && hasToken() && isCustomer()) {
       await cartService.mergeGuestCart();
     }
     return activeRepository().getCart();

@@ -5,6 +5,7 @@ import com.webybook.dto.response.ApiResponse;
 import com.webybook.security.CustomUserDetails;
 import com.webybook.service.CustomerCommerceService;
 import jakarta.validation.Valid;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.web.bind.annotation.*;
@@ -19,9 +20,17 @@ import java.net.URI;
 public class CustomerCommerceController {
     private final CustomerCommerceService service;
     private final VnpayService vnpayService;
-    public CustomerCommerceController(CustomerCommerceService service, VnpayService vnpayService) {
+    private final String frontendReturnUrl;
+
+    public CustomerCommerceController(
+            CustomerCommerceService service,
+            VnpayService vnpayService,
+            @Value("${app.vnpay.frontend-return-url:http://localhost:5173/payment/vnpay-return}")
+            String frontendReturnUrl
+    ) {
         this.service = service;
         this.vnpayService = vnpayService;
+        this.frontendReturnUrl = frontendReturnUrl;
     }
 
     @GetMapping("/api/v1/cart")
@@ -51,9 +60,11 @@ public class CustomerCommerceController {
     public ResponseEntity<Void> vnpayReturn(@RequestParam Map<String, String> params) {
         boolean paid = vnpayService.handleCallback(params);
         String orderId = params.getOrDefault("vnp_TxnRef", "");
+        String separator = frontendReturnUrl.contains("?") ? "&" : "?";
         return ResponseEntity.status(302)
-                .location(URI.create("http://localhost:5173/payment/vnpay-return?status="
-                        + (paid ? "PAID" : "FAILED") + "&orderId=" + orderId))
+                .location(URI.create(frontendReturnUrl + separator
+                        + "status=" + (paid ? "PAID" : "FAILED")
+                        + "&orderId=" + orderId))
                 .build();
     }
     @GetMapping("/api/v1/orders")

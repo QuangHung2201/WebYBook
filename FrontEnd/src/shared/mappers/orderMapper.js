@@ -46,7 +46,7 @@ export function mapOrderFromApi(dto, { preserveMissingPayment = false } = {}) {
     total: Number(pick(dto, 'total', 'totalAmount', 'total_amount')) || 0,
     status: String(pick(dto, 'status') || 'pending').toUpperCase(),
     paymentMethod: pick(dto, 'paymentMethod', 'payment_method') || (preserveMissingPayment ? '' : 'COD'),
-    paymentStatus: pick(dto, 'paymentStatus', 'payment_status') || '',
+    paymentStatus: String(pick(dto, 'paymentStatus', 'payment_status') || '').toUpperCase(),
     shippingMethod: pick(dto, 'shippingMethod', 'shipping_method') || (preserveMissingPayment ? '' : 'STANDARD'),
     voucherCode: pick(dto, 'voucherCode', 'voucher_code') || '',
     note: pick(dto, 'note') || '',

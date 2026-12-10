@@ -3,7 +3,10 @@ import { Canvas } from '@react-three/fiber';
 import { OrbitControls, useGLTF } from '@react-three/drei';
 import './Hero3D.css';
 
-const MODEL_URL = '/book_stack.glb';
+// Thêm query version để trình duyệt không dùng lại file GLB cũ đã cache.
+// File mô hình đã được nén texture xuống 1024px (trước đây 28MB, gây tràn
+// bộ nhớ GPU và làm tab Chrome trắng màn hình).
+const MODEL_URL = '/book_stack.glb?v=2';
 
 useGLTF.preload(MODEL_URL);
 
