@@ -62,7 +62,6 @@ public class SecurityConfig {
                                 "/api/v1/vouchers"
                         ).permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/v1/books/*/reviews").permitAll()
-                        // VNPay redirects the browser here without a JWT header.
                         .requestMatchers(HttpMethod.GET, "/api/v1/payments/vnpay-return").permitAll()
                         .requestMatchers("/api/v1/admin/**").hasRole("ADMIN")
                         .requestMatchers("/error").permitAll()
